@@ -772,29 +772,50 @@
             document.getElementById('total-areas').textContent = checkboxes.length;
         }
 
-        function guardarSupervision() {
-            const datos = recopilarDatos();
+        let guardandoSupervision = false;
 
-            // Guardar en Firebase (actualizar si estamos editando)
-            const supervisionId = editandoSupervisionId || ('supervision-' + Date.now());
-            const supervisionRef = database.ref(`edificios/${EDIFICIO_ID}/supervisiones/${supervisionId}`);
-            
-            supervisionRef.set(datos)
+        // Busca el id a usar: si ya existe una supervisión con la misma fecha,
+        // se reutiliza (se actualiza) en vez de crear un registro duplicado.
+        function resolverIdSupervision(fecha) {
+            if (editandoSupervisionId) return Promise.resolve(editandoSupervisionId);
+            return database.ref(`edificios/${EDIFICIO_ID}/supervisiones`).once('value').then(snap => {
+                let existente = null;
+                snap.forEach(ch => { if (!existente && (ch.val() || {}).fecha === fecha) existente = ch.key; });
+                if (!existente) return 'supervision-' + Date.now();
+                if (confirm(`Ya hay una supervisión guardada con fecha ${fecha}.\n\n¿Deseas ACTUALIZARLA con estos datos? (Cancelar = no guardar)`)) return existente;
+                return null;
+            });
+        }
+
+        function guardarSupervision() {
+            if (guardandoSupervision) return;
+            const datos = recopilarDatos();
+            if (!datos.fecha) { alert('⚠️ Selecciona la fecha de la supervisión.'); return; }
+            guardandoSupervision = true;
+
+            resolverIdSupervision(datos.fecha).then(supervisionId => {
+                if (!supervisionId) { guardandoSupervision = false; return; }
+                const supervisionRef = database.ref(`edificios/${EDIFICIO_ID}/supervisiones/${supervisionId}`);
+                return supervisionRef.set(datos)
                 .then(() => {
+                    guardandoSupervision = false;
                     console.log('✅ Supervisión guardada en Firebase:', supervisionId);
                     localStorage.setItem('supervision_borrador', JSON.stringify(datos));
 
-                    // Limpiar modo edición
+                    // Limpiar modo edición (si se vuelve a guardar con la misma
+                    // fecha, resolverIdSupervision lo detecta y pregunta).
                     editandoSupervisionId = null;
                     document.getElementById('bannerEdicionSupervision').style.display = 'none';
 
                     alert('✅ Supervisión guardada exitosamente en la nube!\n\nPuedes verla desde cualquier dispositivo en el Informe Consolidado.');
 
-                    if (confirm('¿Deseas ir al Generador de Informe Consolidado ahora?')) {
-                        window.location.href = 'Generador_Informe_Consolidado_Mejorado.html';
+                    if (confirm('¿Deseas ir al Generador de Informe ahora?')) {
+                        window.location.href = 'Generador_Informe_Firebase_Convivienda.html';
                     }
-                })
+                });
+            })
                 .catch((error) => {
+                    guardandoSupervision = false;
                     console.error('❌ Error guardando supervisión:', error);
                     alert('❌ Error guardando en la nube. Datos guardados localmente como respaldo.');
                     
@@ -880,6 +901,7 @@
                     <td>${numAreas} área(s)</td>
                     <td>
                         <button class="btn-edit-sup" onclick="editarSupervision('${sup.id}', window._supervisiones_cargadas[${index}])">✏️ Editar</button>
+                        <button class="btn-edit-sup" style="background:#ef4444;" onclick="eliminarSupervision('${sup.id}', '${fechaStr}')">🗑️ Eliminar</button>
                     </td>
                 </tr>`;
             });
@@ -918,6 +940,20 @@
             document.getElementById('bannerEdicionSupervision').style.display = 'block';
             window.scrollTo({ top: 0, behavior: 'smooth' });
             actualizarResumen();
+        }
+
+        function eliminarSupervision(id, fechaStr) {
+            if (!confirm(`¿Eliminar la supervisión del ${fechaStr}?\n\nEsta acción no se puede deshacer.`)) return;
+            database.ref(`edificios/${EDIFICIO_ID}/supervisiones/${id}`).remove()
+                .then(() => {
+                    if (editandoSupervisionId === id) cancelarEdicionSupervision();
+                    alert('🗑️ Supervisión eliminada');
+                    cargarSupervisiones();
+                })
+                .catch(err => {
+                    console.error('❌ Error eliminando supervisión:', err);
+                    alert('❌ No se pudo eliminar la supervisión.');
+                });
         }
 
         function cancelarEdicionSupervision() {
@@ -965,15 +1001,14 @@
         function generarInforme() {
             const datos = recopilarDatos();
             
-            // Guardar y redirigir al generador
+            // Guardar (sin duplicar) y ofrecer ir al generador
             localStorage.setItem('ultima_supervision', JSON.stringify(datos));
             guardarSupervision();
-            
-            window.open('Generador_Informe_Consolidado_Mejorado.html', '_blank');
         }
 
         function limpiarFormulario() {
             if (confirm('¿Estás segura de limpiar todo el formulario?')) {
+                cancelarEdicionSupervision();
                 fotosArray = [];
                 hallazgosPositivos = [];
                 hallazgosNegativos = [];

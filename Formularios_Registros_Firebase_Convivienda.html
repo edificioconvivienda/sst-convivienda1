@@ -10,6 +10,7 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
     <script src="sst-auth.js" data-modo="admin"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <script src="anio-sst.js" data-inicio="2026-01"></script>
     
     <style>
         * {
@@ -403,7 +404,7 @@
     <div class="container">
         <div class="header">
             <h1 id="pageTitle">📝 Registros Operacionales Convivienda 1</h1>
-            <p id="pageSubtitle">Sistema de Gestión SST 2026</p>
+            <p id="pageSubtitle">Sistema de Gestión SST <span class="sst-anio">2026</span></p>
             <button class="back-btn" onclick="window.close()">← Volver al Sistema</button>
             <a class="back-btn" href="induccion-individual.html" target="_blank" style="text-decoration:none; display:inline-block;">🎓 Abrir Inducción Individual</a>
         </div>
@@ -422,7 +423,7 @@
         <div id="form-induccion" class="tab-content active">
             <div class="progress-info">
                 <div class="progress-stat">
-                    <strong>Progreso Mensual 2026</strong>
+                    <strong>Progreso Mensual <span class="sst-anio">2026</span></strong>
                     <span id="induccion-progress">0/12 meses completados</span>
                 </div>
                 <div class="progress-bar">
@@ -434,7 +435,7 @@
                 <h2 class="form-title">Registro de Inducción y Reinducción SST</h2>
                 
                 <div class="alert alert-info">
-                    <strong>📋 Frecuencia:</strong> Mensual | <strong>📅 Próximo registro:</strong> Enero 2026
+                    <strong>📋 Frecuencia:</strong> Mensual | <strong>📅 Próximo registro:</strong> <span class="sst-proximo-mes"></span>
                 </div>
 
                 <form id="formInduccion">
@@ -443,7 +444,7 @@
                         <div class="form-row">
                             <div class="form-group">
                                 <label class="form-label">Mes <span class="required">*</span></label>
-                                <select class="form-select" name="mes" id="mesInduccion" required onchange="cargarAsistentesDesdeIndividual(this.value)">
+                                <select class="form-select" name="mes" id="mesInduccion" required onchange="cargarAsistentesDesdeIndividual(this.value)" data-periodos="meses">
                                     <option value="">Seleccionar...</option>
                                     <option>Enero 2026</option>
                                     <option>Febrero 2026</option>
@@ -556,7 +557,7 @@
 
             <!-- Registros Guardados -->
             <div class="form-container">
-                <h2 class="form-title">📋 Registros de Inducción 2026</h2>
+                <h2 class="form-title">📋 Registros de Inducción <span class="sst-anio">2026</span></h2>
                 <table class="records-table">
                     <thead>
                         <tr>
@@ -583,7 +584,7 @@
         <div id="form-inspecciones" class="tab-content">
             <div class="progress-info">
                 <div class="progress-stat">
-                    <strong>Progreso Inspecciones 2026</strong>
+                    <strong>Progreso Inspecciones <span class="sst-anio">2026</span></strong>
                     <span id="inspecciones-progress">0/12 meses completados</span>
                 </div>
                 <div class="progress-bar">
@@ -613,7 +614,7 @@
                             </div>
                             <div class="form-group">
                                 <label class="form-label">Mes/Período <span class="required">*</span></label>
-                                <select class="form-select" name="periodo" required>
+                                <select class="form-select" name="periodo" required data-periodos="meses,trimestres">
                                     <option value="">Seleccionar...</option>
                                     <option>Enero 2026</option>
                                     <option>Febrero 2026</option>
@@ -797,7 +798,7 @@
                 <h2 class="form-title">Registro de Mantenimientos Ejecutados</h2>
                 
                 <div class="alert alert-info">
-                    <strong>📋 Frecuencia:</strong> Según Programa de Mantenimiento 2026
+                    <strong>📋 Frecuencia:</strong> Según Programa de Mantenimiento <span class="sst-anio">2026</span>
                 </div>
 
                 <form id="formMantenimiento">
@@ -900,7 +901,7 @@
                             </div>
                             <div class="form-group">
                                 <label class="form-label">Período <span class="required">*</span></label>
-                                <select class="form-select" name="periodo" required>
+                                <select class="form-select" name="periodo" required data-periodos="trimestres">
                                     <option value="">Seleccionar...</option>
                                     <option>Q1 2026 (Ene-Mar)</option>
                                     <option>Q2 2026 (Abr-Jun)</option>
@@ -982,7 +983,7 @@
                 <h2 class="form-title">Investigación de Accidentes/Incidentes</h2>
                 
                 <div class="alert alert-success">
-                    <strong>✅ Estado 2026:</strong> 0 accidentes registrados | Meta: Mantener 0%
+                    <strong>✅ Estado <span class="sst-anio">2026</span>:</strong> 0 accidentes registrados | Meta: Mantener 0%
                 </div>
 
                 <form id="formAccidentes">
@@ -1821,8 +1822,8 @@
                             const fecha = new Date(registro.fecha);
                             const mesKey = `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}`;
                             
-                            // Solo contar meses de 2026
-                            if (fecha.getFullYear() === 2026) {
+                            // Solo contar meses del año actual
+                            if (fecha.getFullYear() === new Date().getFullYear()) {
                                 mesesConRegistros.add(mesKey);
                             }
                         }

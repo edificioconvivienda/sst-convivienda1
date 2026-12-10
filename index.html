@@ -3,13 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SG-SST Convivienda 1 | 2025-2026</title>
+    <title>SG-SST Convivienda 1</title>
 
     <!-- Firebase Scripts (v9 compat) -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
     <script src="sst-auth.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <script src="anio-sst.js" data-inicio="2026-01"></script>
 
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -820,7 +821,7 @@
                 🔐 Iniciar Sesión
             </button>
             <button class="nav-btn private" onclick="showPrivateSection('ejecucion')" id="btnEjecucion" style="display:none;">
-                🔒 Ejecución Constante 2026
+                🔒 Ejecución Constante <span class="sst-anio">2026</span>
             </button>
             <button class="nav-btn private" onclick="showPrivateSection('herramientas')" id="btnHerramientas" style="display:none;">
                 🔧 Herramientas Admin
@@ -837,7 +838,7 @@
         <section id="dashboard" class="section active">
             <div class="section-header">
                 <h2 class="section-title">Dashboard — Estado del Sistema SG-SST</h2>
-                <p class="section-subtitle">Visión general del Sistema de Gestión SST Convivienda 1 | 2026</p>
+                <p class="section-subtitle">Visión general del Sistema de Gestión SST Convivienda 1 | <span class="sst-anio">2026</span></p>
             </div>
 
 
@@ -883,14 +884,14 @@
                 <div class="stat-card">
                     <div class="stat-icon">⚠️</div>
                     <div class="stat-value" id="statAccidentes">0</div>
-                    <div class="stat-label">Accidentes 2026</div>
+                    <div class="stat-label">Accidentes <span class="sst-anio">2026</span></div>
                     <div class="stat-change positive">Sin registros</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-icon">🔍</div>
                     <div class="stat-value" id="statInspecciones">0/12</div>
                     <div class="stat-label">Inspecciones Realizadas</div>
-                    <div class="stat-change positive">Meses con inspección 2026</div>
+                    <div class="stat-change positive">Meses con inspección <span class="sst-anio">2026</span></div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-icon">👷</div>
@@ -908,14 +909,14 @@
 
             <!-- Progreso PAT -->
             <div class="record-form">
-                <h3 style="margin-bottom:5px;">📈 Progreso Plan Anual de Trabajo 2026</h3>
+                <h3 style="margin-bottom:5px;">📈 Progreso Plan Anual de Trabajo <span class="sst-anio">2026</span></h3>
                 <p style="color:var(--text-gray);font-size:0.88rem;margin-bottom:18px;">
                     Avance de la implementación del Sistema de Gestión de Seguridad y Salud en el Trabajo
                 </p>
 
                 <div class="progress-container">
                     <div class="progress-label">
-                        <span><strong>Total PAT 2026</strong> — Supervisiones, Inspecciones e Inducciones</span>
+                        <span><strong>Total PAT <span class="sst-anio">2026</span></strong> — Supervisiones, Inspecciones e Inducciones</span>
                         <span id="labelPAT"><strong>0/48</strong> (0%)</span>
                     </div>
                     <div class="progress-bar" style="height:14px;">
@@ -947,7 +948,7 @@
                 </div>
 
                 <p style="margin-top:15px;font-size:0.82rem;color:var(--text-gray);font-style:italic;">
-                    📌 El detalle mensual de actividades está disponible en la sección <strong>Ejecución Constante 2026</strong> (acceso administrador).
+                    📌 El detalle mensual de actividades está disponible en la sección <strong>Ejecución Constante <span class="sst-anio">2026</span></strong> (acceso administrador).
                 </p>
             </div>
 
@@ -960,6 +961,20 @@
                     <div class="year-filter">
                         <button onclick="cambiarAñoGrilla(2025)" id="yearBtn2025">2025</button>
                         <button onclick="cambiarAñoGrilla(2026)" id="yearBtn2026" class="active">2026</button>
+                        <script>
+                            /* Botones: año anterior y año actual (marcado); cambian solos cada 1 de enero */
+                            (function () {
+                                var a = new Date().getFullYear(), cont = document.currentScript.parentNode;
+                                cont.querySelectorAll('button').forEach(function (b) { b.remove(); });
+                                [a - 1, a].forEach(function (y) {
+                                    var b = document.createElement('button');
+                                    b.id = 'yearBtn' + y; b.textContent = y;
+                                    if (y === a) b.className = 'active';
+                                    b.onclick = function () { cambiarAñoGrilla(y); };
+                                    cont.insertBefore(b, document.currentScript);
+                                });
+                            })();
+                        </script>
                     </div>
                 </div>
                 <div class="pat-grid" id="patGrid">
@@ -1095,7 +1110,7 @@
 
             <!-- Informes y Cuentas por Cobrar — Vista pública -->
             <div class="record-form" style="margin-top:24px;">
-                <h3 style="margin-bottom:6px;">📁 Informes y Cuentas por Cobrar 2026</h3>
+                <h3 style="margin-bottom:6px;">📁 Informes y Cuentas por Cobrar <span class="sst-anio">2026</span></h3>
                 <p style="color:var(--text-gray);font-size:0.87rem;margin-bottom:16px;">
                     Documentos mensuales del Sistema de Gestión SST — Convivienda I
                 </p>
@@ -1131,7 +1146,7 @@
         <!-- ═══════════════════════════════════════════ -->
         <section id="ejecucion" class="section">
             <div class="section-header" style="position:relative;">
-                <h2 class="section-title">🔒 Ejecución Constante 2026</h2>
+                <h2 class="section-title">🔒 Ejecución Constante <span class="sst-anio">2026</span></h2>
                 <p class="section-subtitle">Registros operacionales en tiempo real — Solo Administrador</p>
                 <button id="btnCampana" onclick="toggleNotificaciones()" title="Notificaciones pendientes"
                     style="position:absolute;top:0;right:0;background:none;border:none;cursor:pointer;font-size:1.6rem;padding:4px;">
@@ -1280,7 +1295,7 @@
 
             <!-- Archivo documentos mensuales -->
             <div class="record-form" style="margin-top:25px;">
-                <h3 style="margin-bottom:5px;">📁 Mis Informes y Cuentas por Cobrar 2026</h3>
+                <h3 style="margin-bottom:5px;">📁 Mis Informes y Cuentas por Cobrar <span class="sst-anio">2026</span></h3>
                 <p style="font-size:0.85rem;color:var(--text-gray);margin-bottom:15px;">
                     Vincula tus documentos desde Google Drive — haz clic en <strong>🔗 Agregar</strong> para pegar el enlace del mes.
                 </p>
@@ -1317,7 +1332,7 @@
 
             <!-- Archivo mensual completo -->
             <div class="admin-status-card" style="margin-bottom:25px;">
-                <h3>📁 Archivo Mensual — Informes SST y Cuentas por Cobrar 2026</h3>
+                <h3>📁 Archivo Mensual — Informes SST y Cuentas por Cobrar <span class="sst-anio">2026</span></h3>
                 <p style="font-size:0.85rem;color:var(--text-gray);margin-bottom:15px;">
                     Aquí puedes ver, cargar y acceder a todos tus documentos. Haz clic en <strong>🔗 Agregar enlace</strong> para vincular los que tienes en Google Drive, o en <strong>📄 Ver</strong> para abrirlos.
                 </p>
@@ -1558,7 +1573,7 @@
         <div class="footer">
             <p><strong>Sistema SG-SST Convivienda 1</strong></p>
             <p>Responsable: Carla Castellano Madriz | C.E. 679955</p>
-            <p>© 2026 — CR 10a #138-71, Usaquén | NIT: 830112728-5 | Cumplimiento Resolución 0312/2019</p>
+            <p>© <span class="sst-anio">2026</span> — CR 10a #138-71, Usaquén | NIT: 830112728-5 | Cumplimiento Resolución 0312/2019</p>
         </div>
     </div>
 
@@ -1603,7 +1618,7 @@
         firebase.initializeApp(firebaseConfig);
         const database = firebase.database();
         const EDIFICIO_ID = 'convivienda-1';
-        let añoActualGrilla = 2026; // Variable para el filtro de año de la grilla PAT
+        let añoActualGrilla = new Date().getFullYear(); // Variable para el filtro de año de la grilla PAT
 
         console.log('✅ Firebase inicializado — Dashboard Convivienda 1');
 
@@ -1919,7 +1934,7 @@
                 const mantenimientos = data.mantenimientos ? Object.values(data.mantenimientos) : [];
 
                 const mesActual = new Date().getMonth();
-                const año = 2026;
+                const año = new Date().getFullYear();
                 const tbody = document.getElementById('execMonthlyBody');
                 if (!tbody) return;
 
@@ -2138,7 +2153,7 @@
         }
 
         function actualizarArchivoDocumentos() {
-            const año = 2026;
+            const año = new Date().getFullYear();
             const mesActual = new Date().getMonth();
 
             Promise.all([
@@ -2168,11 +2183,17 @@
                 let htmlAdmin = '';
                 let htmlDash = '';
 
-                for (let m = 0; m < 12; m++) {
-                    const clave      = `${año}-${String(m+1).padStart(2,'0')}`;
-                    const esFuturo   = m > mesActual;
-                    const esMesActual= m === mesActual;
-                    const esPasado   = m < mesActual;
+                // Meses del año actual; en enero va primero diciembre del año anterior, para cerrar sus documentos
+                const filas = [];
+                if (mesActual === 0) filas.push([11, año - 1]);
+                for (let m = 0; m < 12; m++) filas.push([m, año]);
+
+                for (const [m, añoFila] of filas) {
+                    const delAñoAnterior = añoFila !== año;
+                    const clave      = `${añoFila}-${String(m+1).padStart(2,'0')}`;
+                    const esFuturo   = !delAñoAnterior && m > mesActual;
+                    const esMesActual= !delAñoAnterior && m === mesActual;
+                    const esPasado   = delAñoAnterior || m < mesActual;
 
                     const infCell = buildArchivoCells('informe', clave, informes, esFuturo, informesGenerados, rutasLocales);
                     const cueCell = buildArchivoCells('cuenta',  clave, cuentas,  esFuturo, informesGenerados, rutasLocales);
@@ -2194,7 +2215,7 @@
                     }
 
                     const rowClass = esMesActual ? 'current-month' : '';
-                    const mesLabel = (esMesActual ? '👉 ' : '') + MESES_NOMBRES[m];
+                    const mesLabel = (esMesActual ? '👉 ' : '') + MESES_NOMBRES[m] + (delAñoAnterior ? ' ' + añoFila : '');
 
                     htmlEjec += `
                     <tr class="${rowClass}">
@@ -2214,7 +2235,7 @@
                     // ─── Fila pública (Dashboard): solo Ver + WhatsApp ───
                     const infLink = (informes[clave] && informes[clave].link) || '';
                     const cueLink = (cuentas[clave]  && cuentas[clave].link)  || '';
-                    const mesNombre = MESES_NOMBRES[m] + ' 2026';
+                    const mesNombre = MESES_NOMBRES[m] + ' ' + añoFila;
 
                     const infDash = esFuturo ? '<span style="color:#cbd5e1;">—</span>' :
                         infLink ? `<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
@@ -2252,7 +2273,7 @@
             const etiqueta  = tipo === 'informe' ? 'Informe Mensual SST' : 'Cuenta por Cobrar';
             const mesNombre = MESES_NOMBRES[parseInt(clave.split('-')[1]) - 1];
             document.getElementById('modalSubidaTitulo').textContent    = `📂 Vincular ${etiqueta}`;
-            document.getElementById('modalSubidaDescripcion').textContent = `Mes: ${mesNombre} 2026`;
+            document.getElementById('modalSubidaDescripcion').textContent = `Mes: ${mesNombre} ${clave.split('-')[0]}`;
             document.getElementById('modalSubidaInput').value            = '';
             document.getElementById('modalSubidaInput').style.borderColor = '#e2e8f0';
             const modal = document.getElementById('modalSubidaLink');
@@ -2320,7 +2341,7 @@
         function cargarNotificaciones() {
             const lista = document.getElementById('listaPendientesPanel');
             if (!lista) return;
-            const año = 2026;
+            const año = new Date().getFullYear();
             const mesActual = new Date().getMonth(); // 0-based
 
             Promise.all([
@@ -2681,7 +2702,7 @@
         function generarResumenWhatsApp() {
             const ahora = new Date();
             const mesActual = ahora.getMonth();
-            const clave = `2026-${String(mesActual + 1).padStart(2, '0')}`;
+            const clave = `${ahora.getFullYear()}-${String(mesActual + 1).padStart(2, '0')}`;
             const MESES_NOMBRES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
             Promise.all([
@@ -2695,7 +2716,7 @@
                 const tieneCuenta  = cuentas[clave]  && (cuentas[clave].link  || cuentas[clave].generado);
 
                 let texto = `📋 *SST Edificio Convivienda I*\n`;
-                texto += `📅 Resumen: ${MESES_NOMBRES[mesActual]} 2026\n\n`;
+                texto += `📅 Resumen: ${MESES_NOMBRES[mesActual]} ${ahora.getFullYear()}\n\n`;
                 texto += `*Estado de Cumplimiento:*\n`;
                 texto += tieneInforme ? `✅ Informe mensual SST realizado\n` : `❌ Informe mensual SST pendiente\n`;
                 texto += tieneCuenta  ? `✅ Cuenta por cobrar generada\n`   : `❌ Cuenta por cobrar pendiente\n`;

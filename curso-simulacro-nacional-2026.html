@@ -89,6 +89,20 @@
     const MIN_APROBAR = 80;
     const REF = database.ref(`edificios/${EDIFICIO_ID}/induccionesIndividuales`);
 
+    /* Estado público mínimo (sin nombre, cédula ni empresa). La clave es una huella de la cédula:
+       el registro completo en induccionesIndividuales solo lo lee la administradora. */
+    const REF_ESTADO = database.ref(`edificios/${EDIFICIO_ID}/induccionesEstado`);
+    async function claveEstado(cedula, temaId) {
+        const limpia = (cedula || '').replace(/[.\-\s\/#\$\[\]]/g, '');
+        const bytes = new TextEncoder().encode('sst|' + EDIFICIO_ID + '|' + limpia);
+        const h = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+        return Array.from(h.slice(0, 16), b => b.toString(16).padStart(2, '0')).join('') + '_' + temaId;
+    }
+    async function guardarEstado(cedula, temaId, puntaje, fecha) {
+        try { await REF_ESTADO.child(await claveEstado(cedula, temaId)).set({ aprobado: true, puntaje, fecha }); }
+        catch (err) { console.warn('No se guardó el estado público (el registro sí quedó):', err.message); }
+    }
+
     const CONTENIDO = `
         <h4>1. Qué es el Simulacro Nacional y el papel del delegado</h4>
         <p>El Simulacro Nacional es un ejercicio coordinado por la Unidad Nacional para la Gestión del Riesgo de Desastres (UNGRD) en el que entidades públicas, privadas, instituciones educativas y familias de todo el país practican, el mismo día y a la misma hora, su respuesta ante una emergencia. La edición 2026 se realiza el <strong>miércoles 21 de octubre a las 10:00 a.m.</strong> y el escenario es un <strong>sismo (terremoto)</strong>.</p>
@@ -226,6 +240,7 @@
             };
             try {
                 await REF.child(claveRegistro(persona.cedula)).set(registro);
+                await guardarEstado(persona.cedula, TEMA_ID, puntaje, registro.fecha);
             } catch (err) {
                 console.error(err);
                 alert('❌ No se pudo guardar el resultado: ' + err.message);

@@ -186,6 +186,20 @@
     const EDIFICIO_ID = 'convivienda-1';
     const REF_INDIVIDUALES = database.ref(`edificios/${EDIFICIO_ID}/induccionesIndividuales`);
 
+    /* Estado público mínimo (sin nombre, cédula ni empresa). La clave es una huella de la cédula:
+       el registro completo en induccionesIndividuales solo lo lee la administradora. */
+    const REF_ESTADO = database.ref(`edificios/${EDIFICIO_ID}/induccionesEstado`);
+    async function claveEstado(cedula, temaId) {
+        const limpia = (cedula || '').replace(/[.\-\s\/#\$\[\]]/g, '');
+        const bytes = new TextEncoder().encode('sst|' + EDIFICIO_ID + '|' + limpia);
+        const h = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+        return Array.from(h.slice(0, 16), b => b.toString(16).padStart(2, '0')).join('') + '_' + temaId;
+    }
+    async function guardarEstado(cedula, temaId, puntaje, fecha) {
+        try { await REF_ESTADO.child(await claveEstado(cedula, temaId)).set({ aprobado: true, puntaje, fecha }); }
+        catch (err) { console.warn('No se guardó el estado público (el registro sí quedó):', err.message); }
+    }
+
     /* ── ESTADO ── */
     let trabajador = null;
     let misRegistros = {};
@@ -231,13 +245,12 @@
             };
 
             try {
-                /* Solo los temas de esta cédula: la lista completa es privada (Habeas Data) */
-                const snaps = await Promise.all(TEMAS_INDUCCION.map(t =>
-                    REF_INDIVIDUALES.child(claveTrabajador(trabajador.cedula, t.id)).once('value')));
+                /* Solo el estado de esta cédula (aprobado, puntaje, fecha): sin datos personales */
+                const estados = await Promise.all(TEMAS_INDUCCION.map(async t =>
+                    [t.id, (await REF_ESTADO.child(await claveEstado(trabajador.cedula, t.id)).once('value')).val()]));
                 misRegistros = {};
-                snaps.forEach(s => {
-                    const r = s.val();
-                    if (r && r.aprobado) misRegistros[r.temaId] = r;
+                estados.forEach(([temaId, r]) => {
+                    if (r && r.aprobado) misRegistros[temaId] = r;
                 });
             } catch (err) {
                 console.error(err);
@@ -349,6 +362,7 @@
             };
             try {
                 await REF_INDIVIDUALES.child(claveTrabajador(trabajador.cedula, temaActual.id)).set(registro);
+                await guardarEstado(trabajador.cedula, temaActual.id, puntaje, registro.fecha);
                 misRegistros[temaActual.id] = registro;
             } catch (err) {
                 console.error(err);

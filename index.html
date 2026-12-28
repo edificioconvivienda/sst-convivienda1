@@ -9,6 +9,7 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
     <script src="sst-auth.js"></script>
+    <script src="resumen-publico.js" data-edificio="convivienda-1"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
     <script src="anio-sst.js" data-inicio="2026-01"></script>
 
@@ -1824,7 +1825,7 @@
         /* Lee solo los apartados que muestra el panel (el nodo completo del edificio no es público) */
         function leerResumenConv() {
             const nodos = ['supervisiones', 'inspecciones', 'inducciones', 'mantenimientos'];
-            return Promise.all(nodos.map(n => database.ref(`edificios/${EDIFICIO_ID}/${n}`).once('value')))
+            return Promise.all(nodos.map(n => database.ref(SSTPublico.ruta(EDIFICIO_ID, n)).once('value')))
                 .then(snaps => { const data = {}; nodos.forEach((n, i) => { data[n] = snaps[i].val(); }); return data; });
         }
 
@@ -2345,8 +2346,8 @@
             const mesActual = new Date().getMonth(); // 0-based
 
             Promise.all([
-                database.ref(`edificios/${EDIFICIO_ID}/supervisiones`).once('value'),
-                database.ref(`edificios/${EDIFICIO_ID}/inducciones`).once('value'),
+                database.ref(SSTPublico.ruta(EDIFICIO_ID, 'supervisiones')).once('value'),
+                database.ref(SSTPublico.ruta(EDIFICIO_ID, 'inducciones')).once('value'),
                 database.ref(`edificios/${EDIFICIO_ID}/informes`).once('value'),
                 database.ref(`edificios/${EDIFICIO_ID}/cuentas`).once('value')
             ]).then(([snapSup, snapInd, snapInf, snapCue]) => {
@@ -2421,9 +2422,9 @@
             const diasParaDeadline = DEADLINE - dia;
 
             Promise.all([
-                database.ref(`edificios/${EDIFICIO_ID}/supervisiones`).once('value'),
-                database.ref(`edificios/${EDIFICIO_ID}/inspecciones`).once('value'),
-                database.ref(`edificios/${EDIFICIO_ID}/inducciones`).once('value'),
+                database.ref(SSTPublico.ruta(EDIFICIO_ID, 'supervisiones')).once('value'),
+                database.ref(SSTPublico.ruta(EDIFICIO_ID, 'inspecciones')).once('value'),
+                database.ref(SSTPublico.ruta(EDIFICIO_ID, 'inducciones')).once('value'),
                 database.ref(`edificios/${EDIFICIO_ID}/informes/${clave}`).once('value'),
                 database.ref(`edificios/${EDIFICIO_ID}/cuentas/${clave}`).once('value')
             ]).then(([snapSup, snapInsp, snapInd, snapInf, snapCue]) => {
@@ -2535,10 +2536,10 @@
             if (spanMes) spanMes.textContent = `${mesNombre} ${año}`;
 
             Promise.all([
-                database.ref(`edificios/${EDIFICIO_ID}/supervisiones`).once('value'),
-                database.ref(`edificios/${EDIFICIO_ID}/inspecciones`).once('value'),
-                database.ref(`edificios/${EDIFICIO_ID}/inducciones`).once('value'),
-                database.ref(`edificios/${EDIFICIO_ID}/mantenimientos`).once('value'),
+                database.ref(SSTPublico.ruta(EDIFICIO_ID, 'supervisiones')).once('value'),
+                database.ref(SSTPublico.ruta(EDIFICIO_ID, 'inspecciones')).once('value'),
+                database.ref(SSTPublico.ruta(EDIFICIO_ID, 'inducciones')).once('value'),
+                database.ref(SSTPublico.ruta(EDIFICIO_ID, 'mantenimientos')).once('value'),
                 database.ref(`edificios/${EDIFICIO_ID}/informes/${clave}`).once('value'),
                 database.ref(`edificios/${EDIFICIO_ID}/cuentas/${clave}`).once('value')
             ]).then(([snapSup, snapInsp, snapInd, snapMant, snapInf, snapCue]) => {
